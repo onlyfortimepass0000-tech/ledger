@@ -22,27 +22,56 @@ export function BillView({ table, onAddItems, onClose }: Props) {
   const settle = useSettleBill();
   const pdf = useBillPdf();
   const [confirming, setConfirming] = useState(false);
+  // After settling we keep the dialog open on a "Paid" panel with its own Download button:
+  // some browsers (Safari on iPhone / iPad) only allow a download that comes straight from a tap.
+  const [paid, setPaid] = useState<Bill | null>(null);
 
   const bill = data?.bill ?? null;
 
   const settleAndInvoice = (b: Bill) => {
     settle.mutate(b.billId, {
-      onSuccess: async ({ bill: paid }) => {
+      onSuccess: async ({ bill: done }) => {
         setConfirming(false);
-        if (!paid) return;
-        toast.success(`${formatTable(table)} settled · ${formatINR(paid.total)}`, {
-          description: `Invoice ${paid.invoiceNo} is downloading`,
-        });
+        if (!done) return;
+        setPaid(done);
+        toast.success(`${formatTable(table)} settled · ${formatINR(done.total)}`);
+        // Try the download straight away; if the browser drops it, the button below still works.
         try {
-          await downloadBillPdf(paid);
-        } catch (e) {
-          toast.error(e instanceof Error ? e.message : "Could not make the PDF. Open it again from Recent bills.");
+          await downloadBillPdf(done);
+        } catch {
+          // handled by the visible Download button
         }
-        onClose();
       },
       onError: (e) => toast.error(e instanceof Error ? e.message : "Could not settle the bill"),
     });
   };
+
+  if (paid) {
+    return (
+      <div className={styles.paid}>
+        <span className={styles.paidStamp}>भुगतान ✓</span>
+        <p className={styles.paidLine}>
+          {formatTable(table)} settled · <strong>{formatINR(paid.total)}</strong>
+        </p>
+        <p className={styles.paidSub}>Invoice {paid.invoiceNo}. The table is free again.</p>
+        <Button
+          variant="primary"
+          className={styles.paidBtn}
+          disabled={pdf.isPending}
+          onClick={() =>
+            pdf.mutate(paid, {
+              onError: (e) => toast.error(e instanceof Error ? e.message : "Could not make the PDF"),
+            })
+          }
+        >
+          {pdf.isPending ? <Loader2 size={18} className={styles.spin} /> : <FileDown size={18} />} Download invoice
+        </Button>
+        <Button variant="ghost" onClick={onClose}>
+          Done
+        </Button>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

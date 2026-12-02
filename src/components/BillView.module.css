@@ -168,3 +168,38 @@
     transform: rotate(360deg);
   }
 }
+
+/* shown right after a bill is settled */
+.paid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) 0 var(--spacing-2);
+  text-align: center;
+}
+
+.paidStamp {
+  padding: 6px 18px;
+  border: 3px double var(--success);
+  border-radius: var(--radius-sm);
+  color: var(--success);
+  font-family: var(--font-family-display);
+  font-size: 1.7rem;
+  transform: rotate(-5deg);
+}
+
+.paidLine {
+  font-size: 1.2rem;
+}
+
+.paidSub {
+  font-family: var(--font-family-cursive);
+  color: var(--muted-foreground);
+}
+
+.paidBtn {
+  width: 100%;
+  height: var(--tap) !important;
+  font-size: 1.05rem;
+}

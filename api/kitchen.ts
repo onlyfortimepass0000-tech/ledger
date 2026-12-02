@@ -14,17 +14,29 @@ type OrderRow = {
 };
 
 export default route({
-  // Orders for the kitchen screen, newest first: everything from the last 24 hours,
-  // plus anything older that is still not served. Capped so the answer stays small.
+  // Orders for the kitchen screen, newest first. Every order that is still NOT served
+  // (from the last 3 days) is always included, however busy the day was; served orders
+  // are only shown for the last 24 hours and capped, so the answer stays small.
   GET: async (): Promise<KitchenResponse> => {
     const sql = getSql();
 
     const rows = await sql<OrderRow[]>`
-      SELECT id, serial_no, table_number, created_at, served_at
-      FROM orders
-      WHERE served_at IS NULL OR created_at > now() - interval '24 hours'
+      (
+        SELECT id, serial_no, table_number, created_at, served_at
+        FROM orders
+        WHERE served_at IS NULL AND created_at > now() - interval '3 days'
+        ORDER BY created_at DESC, id DESC
+        LIMIT 300
+      )
+      UNION ALL
+      (
+        SELECT id, serial_no, table_number, created_at, served_at
+        FROM orders
+        WHERE served_at IS NOT NULL AND created_at > now() - interval '24 hours'
+        ORDER BY created_at DESC, id DESC
+        LIMIT 100
+      )
       ORDER BY created_at DESC, id DESC
-      LIMIT 100
     `;
 
     const byOrder = new Map<number, KitchenItem[]>();
