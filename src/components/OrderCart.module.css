@@ -346,3 +346,60 @@
     transform: rotate(360deg);
   }
 }
+
+/* a table that already has a running bill gets a gold corner dot */
+.tableChipBusy {
+  position: relative;
+  background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface));
+}
+
+.tableChipBusy::after,
+.legendDot {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1.5px var(--gold-soft);
+}
+
+.runNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: 8px 10px;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  background: color-mix(in srgb, var(--gold-soft) 35%, var(--card));
+  border-left: 3px solid var(--gold);
+}
+
+.runLink {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-cursive);
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+}
+
+.legend .legendDot {
+  position: static;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* a chosen table keeps the red "selected" look even when it also has a running bill */
+.tableChipOn.tableChipBusy {
+  background: var(--primary);
+}

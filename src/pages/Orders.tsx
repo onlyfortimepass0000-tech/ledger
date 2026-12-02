@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronUp, Loader2 } from "lucide-react";
-import { useCreateOrder, useMenu, useOrderMeta } from "../lib/hooks";
+import { useSearchParams } from "react-router-dom";
+import { useCreateOrder, useMenu, useOrderMeta, useTables } from "../lib/hooks";
 import { formatINR } from "../lib/format";
 import { formatTable } from "../../shared/cafe";
 import { toast } from "../lib/toast";
@@ -24,12 +25,34 @@ export function OrdersPage() {
   const { data, isLoading, isError, error, refetch } = useMenu();
   const createOrder = useCreateOrder();
   const { data: meta } = useOrderMeta();
+  const { data: tablesData } = useTables();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [cart, setCart] = useState<Record<number, number>>({});
-  const [tableNumber, setTableNumber] = useState<number | null>(null);
+  // "Add items" on a table's bill opens this screen as /?table=4 with that table already chosen.
+  const [tableNumber, setTableNumber] = useState<number | null>(() => {
+    const n = Number(searchParams.get("table"));
+    return Number.isInteger(n) && n >= 1 && n <= 99 ? n : null;
+  });
   const [category, setCategory] = useState<string>("");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [recorded, setRecorded] = useState<OrderResult | null>(null);
+
+  // The ?table= value was only a one-time preselect; drop it so a refresh starts clean.
+  useEffect(() => {
+    if (searchParams.has("table")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("table");
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // running bill per occupied table (table number -> total so far)
+  const openTotals = useMemo(
+    () => Object.fromEntries((tablesData?.tables ?? []).map((t) => [t.tableNumber, t.total])) as Record<number, number>,
+    [tablesData],
+  );
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
@@ -115,6 +138,7 @@ export function OrdersPage() {
     serialNo: meta?.nextSerialNo ?? null,
     dateLabel: meta?.dateLabel ?? null,
     tableNumber,
+    openTotals,
     onTableChange: setTableNumber,
     onInc: addItem,
     onDec: decItem,

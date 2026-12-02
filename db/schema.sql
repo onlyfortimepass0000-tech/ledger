@@ -69,3 +69,48 @@ CREATE INDEX IF NOT EXISTS idx_inv_tx_menu              ON inventory_transaction
 CREATE INDEX IF NOT EXISTS idx_inv_tx_created           ON inventory_transactions(created_at);
 CREATE INDEX IF NOT EXISTS idx_orders_created           ON orders(created_at);
 CREATE INDEX IF NOT EXISTS idx_orders_serial_day        ON orders(serial_no);
+
+-- ---------------------------------------------------------------------------
+-- Table bills, kitchen status and invoices.
+-- A bill groups every entry (round of orders) for one table until the cashier
+-- settles it. Counter orders (no table) get their own bill, paid immediately.
+-- Everything below is safe to run on every deploy and keeps existing data.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS bills (
+  id              serial PRIMARY KEY,
+  table_number    integer,
+  status          text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'paid')),
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  paid_at         timestamptz,
+  legacy_order_id integer  -- set only on bills created for orders that existed before bills did
+);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS bill_id   integer REFERENCES bills(id) ON DELETE SET NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS served_at timestamptz;  -- NULL = kitchen has not served it yet
+
+-- At most one open bill per table, enforced by the database itself.
+CREATE UNIQUE INDEX IF NOT EXISTS one_open_bill_per_table
+  ON bills (table_number) WHERE status = 'open' AND table_number IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_orders_bill        ON orders (bill_id);
+CREATE INDEX IF NOT EXISTS idx_orders_served      ON orders (served_at) WHERE served_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_bills_status_paid  ON bills (status, paid_at DESC);
+
+-- Backfill: each pre-existing order becomes its own paid bill (so old entries
+-- never show up as open tables) and counts as already served (so the kitchen
+-- screen doesn't start full of old orders). Only touches orders with no bill yet.
+INSERT INTO bills (table_number, status, created_at, paid_at, legacy_order_id)
+SELECT o.table_number, 'paid', o.created_at, o.created_at, o.id
+FROM orders o
+WHERE o.bill_id IS NULL;
+
+UPDATE orders o
+SET bill_id = b.id
+FROM bills b
+WHERE o.bill_id IS NULL AND b.legacy_order_id = o.id;
+
+UPDATE orders o
+SET served_at = o.created_at
+FROM bills b
+WHERE o.bill_id = b.id AND b.legacy_order_id IS NOT NULL AND o.served_at IS NULL;

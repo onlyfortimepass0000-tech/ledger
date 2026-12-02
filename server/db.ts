@@ -8,14 +8,15 @@ export class DatabaseNotConfiguredError extends Error {
   }
 }
 
-type Sql = ReturnType<typeof createClient>;
+export type Sql = ReturnType<typeof createClient>;
 
 function createClient(url: string) {
   const isLocal = /@(127\.0\.0\.1|localhost)[:/]/.test(url);
   return postgres(url, {
     ssl: isLocal ? false : "require",
     // Serverless: one connection per function instance, released quickly.
-    max: 1,
+    // (DB_POOL_MAX only exists so a local load test can imitate many instances.)
+    max: Number(process.env.DB_POOL_MAX ?? 1),
     idle_timeout: 10,
     connect_timeout: 30,
     // Neon's pooler runs in transaction mode, which has no prepared statements.

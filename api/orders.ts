@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getSql } from "../server/db.js";
 import { HttpError, route, round2 } from "../server/http.js";
-import { CAFE_TIMEZONE } from "../shared/cafe.js";
+import { CAFE_TIMEZONE, formatInvoiceNo } from "../shared/cafe.js";
 import type { Deduction, OrderLine, OrderResult } from "../shared/types";
 
 const schema = z.object({
@@ -64,12 +64,44 @@ export default route({
       `;
       const serialNo = serialRows[0]?.nextSerialNo ?? 1;
 
+      // Which bill does this entry belong to?
+      //  - a table: that table's open bill (rounds add up), or a new one if the table is free.
+      //    FOR UPDATE holds the bill's row, so a Settle happening right now waits for us
+      //    and anything saved after it opens a fresh bill instead of a closed one.
+      //  - the counter (no table): its own bill, paid at once.
+      let billId: number;
+      if (tableNumber !== null) {
+        const open = await tx<{ id: number }[]>`
+          SELECT id FROM bills
+          WHERE table_number = ${tableNumber} AND status = 'open'
+          FOR UPDATE
+        `;
+        if (open[0]) {
+          billId = open[0].id;
+        } else {
+          const made = await tx<{ id: number }[]>`
+            INSERT INTO bills (table_number, status) VALUES (${tableNumber}, 'open') RETURNING id
+          `;
+          billId = made[0].id;
+        }
+      } else {
+        const made = await tx<{ id: number }[]>`
+          INSERT INTO bills (table_number, status, paid_at) VALUES (NULL, 'paid', now()) RETURNING id
+        `;
+        billId = made[0].id;
+      }
+
       const orderRows = await tx<{ id: number }[]>`
-        INSERT INTO orders (total_amount, item_count, serial_no, table_number)
-        VALUES (${totalAmount}, ${itemCount}, ${serialNo}, ${tableNumber})
+        INSERT INTO orders (total_amount, item_count, serial_no, table_number, bill_id)
+        VALUES (${totalAmount}, ${itemCount}, ${serialNo}, ${tableNumber}, ${billId})
         RETURNING id
       `;
       const orderId = orderRows[0].id;
+
+      const billTotals = await tx<{ total: number }[]>`
+        SELECT COALESCE(SUM(total_amount), 0)::float8 AS total FROM orders WHERE bill_id = ${billId}
+      `;
+      const billTotal = billTotals[0]?.total ?? totalAmount;
 
       await tx`
         INSERT INTO order_items ${tx(
@@ -153,7 +185,19 @@ export default route({
         deductions.sort((a, b) => b.amount - a.amount);
       }
 
-      return { orderId, serialNo, tableNumber, totalAmount, itemCount, lines, deductions };
+      return {
+        orderId,
+        billId,
+        invoiceNo: formatInvoiceNo(billId),
+        billTotal,
+        billStatus: tableNumber !== null ? "open" : "paid",
+        serialNo,
+        tableNumber,
+        totalAmount,
+        itemCount,
+        lines,
+        deductions,
+      };
     });
   },
 });

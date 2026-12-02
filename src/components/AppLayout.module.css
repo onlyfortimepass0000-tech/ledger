@@ -178,6 +178,11 @@
   .brandSub {
     display: none;
   }
+  .tab {
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 0.95rem;
+  }
   .page {
     padding: 20px 16px 40px 40px;
   }
@@ -221,7 +226,7 @@
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 4px;
     height: calc(var(--nav-h) + env(safe-area-inset-bottom));
     padding: 6px 8px env(safe-area-inset-bottom);
@@ -240,7 +245,7 @@
     gap: 2px;
     border-radius: var(--radius-md);
     color: var(--gold-soft);
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;

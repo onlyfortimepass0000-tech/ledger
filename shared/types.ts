@@ -63,6 +63,12 @@ export type Deduction = {
 
 export type OrderResult = {
   orderId: number;
+  /** The bill this entry belongs to (a table's running bill, or a counter order's own bill). */
+  billId: number;
+  invoiceNo: string;
+  /** Running total of the whole bill so far (all rounds for the table). */
+  billTotal: number;
+  billStatus: "open" | "paid";
   /** The day's running serial number (Sr. No.). */
   serialNo: number;
   tableNumber: number | null;
@@ -107,3 +113,71 @@ export type AnalyticsResult = {
   topItems: TopItem[];
   ingredients: IngredientConsumption[];
 };
+
+// ---------- table bills & invoices ----------
+
+export type BillLine = { name: string; quantity: number; unitPrice: number; lineTotal: number };
+
+export type BillOrder = {
+  orderId: number;
+  serialNo: number | null;
+  createdAt: string;
+  totalAmount: number;
+};
+
+export type Bill = {
+  billId: number;
+  invoiceNo: string;
+  tableNumber: number | null;
+  status: "open" | "paid";
+  /** When the first entry of this bill was ordered. */
+  createdAt: string;
+  paidAt: string | null;
+  /** Same item sold in several rounds is added up into one line. */
+  lines: BillLine[];
+  orders: BillOrder[];
+  itemCount: number;
+  total: number;
+};
+
+export type BillResponse = { bill: Bill | null };
+
+export type SettleInput = { billId: number };
+
+export type TableSummary = {
+  tableNumber: number;
+  billId: number;
+  total: number;
+  itemCount: number;
+  orderCount: number;
+  openedAt: string;
+};
+
+export type RecentBill = {
+  billId: number;
+  invoiceNo: string;
+  tableNumber: number | null;
+  total: number;
+  itemCount: number;
+  paidAt: string;
+};
+
+export type TablesResponse = { tables: TableSummary[]; recent: RecentBill[] };
+
+// ---------- kitchen ----------
+
+export type KitchenItem = { name: string; quantity: number };
+
+export type KitchenOrder = {
+  orderId: number;
+  serialNo: number | null;
+  tableNumber: number | null;
+  createdAt: string;
+  servedAt: string | null;
+  items: KitchenItem[];
+};
+
+export type KitchenResponse = { orders: KitchenOrder[]; pendingCount: number };
+
+export type ServeInput = { orderId: number; served: boolean };
+export type ServeResponse = { orderId: number; servedAt: string | null };

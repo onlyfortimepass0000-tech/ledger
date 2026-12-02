@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Loader2, Minus, Plus } from "lucide-react";
 import { Button } from "./Button";
 import { formatINR } from "../lib/format";
@@ -21,6 +22,8 @@ interface Props {
   serialNo: number | null;
   dateLabel: string | null;
   tableNumber: number | null;
+  /** Running bill total for each table that has one open (table number -> rupees). */
+  openTotals: Record<number, number>;
   onTableChange: (n: number | null) => void;
   onInc: (id: number) => void;
   onDec: (id: number) => void;
@@ -41,6 +44,7 @@ export function OrderCart({
   serialNo,
   dateLabel,
   tableNumber,
+  openTotals,
   onTableChange,
   onInc,
   onDec,
@@ -83,7 +87,9 @@ export function OrderCart({
                 role="radio"
                 aria-checked={tableNumber === n}
                 aria-label={`Table ${n}`}
-                className={`${styles.tableChip} ${tableNumber === n ? styles.tableChipOn : ""}`}
+                className={`${styles.tableChip} ${tableNumber === n ? styles.tableChipOn : ""} ${
+                  openTotals[n] !== undefined ? styles.tableChipBusy : ""
+                }`}
                 onClick={() => onTableChange(n)}
               >
                 {n}
@@ -91,6 +97,24 @@ export function OrderCart({
             ))}
           </div>
         </div>
+
+        {tableNumber !== null && openTotals[tableNumber] !== undefined ? (
+          <p className={styles.runNote}>
+            <span>
+              Table {tableNumber} already has a bill of <strong>{formatINR(openTotals[tableNumber])}</strong>. This
+              round is added to it.
+            </span>
+            <Link to={`/tables?table=${tableNumber}`} className={styles.runLink}>
+              View bill
+            </Link>
+          </p>
+        ) : (
+          Object.keys(openTotals).length > 0 && (
+            <p className={styles.legend}>
+              <span className={styles.legendDot} aria-hidden="true" /> table with a running bill
+            </p>
+          )
+        )}
       </div>
 
       <div className={styles.cols} aria-hidden="true">

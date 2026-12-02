@@ -3,11 +3,16 @@ import type {
   AdjustResponse,
   AnalyticsPeriod,
   AnalyticsResult,
+  BillResponse,
   InventoryResponse,
+  KitchenResponse,
   MenuResponse,
   OrderInput,
   OrderMeta,
   OrderResult,
+  ServeInput,
+  ServeResponse,
+  TablesResponse,
 } from "../../shared/types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -46,3 +51,10 @@ export const getAnalytics = (period: AnalyticsPeriod) =>
 export const postOrder = (input: OrderInput) => request<OrderResult>("orders", post(input));
 export const postInventoryAdjust = (input: AdjustInput) =>
   request<AdjustResponse>("inventory-adjust", post(input));
+
+export const getTables = () => request<TablesResponse>("tables");
+export const getBillById = (billId: number) => request<BillResponse>(`bill?billId=${billId}`);
+export const getBillForTable = (table: number) => request<BillResponse>(`bill?table=${table}`);
+export const postSettle = (billId: number) => request<BillResponse>("bill", post({ billId }));
+export const getKitchen = () => request<KitchenResponse>("kitchen");
+export const postServed = (input: ServeInput) => request<ServeResponse>("kitchen", post(input));

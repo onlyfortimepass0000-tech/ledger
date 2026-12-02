@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, ClipboardList, Package } from "lucide-react";
+import { BarChart3, ChefHat, ClipboardList, LayoutGrid, Package } from "lucide-react";
 import styles from "./AppLayout.module.css";
 
 const NAV = [
   { to: "/", label: "Orders", icon: ClipboardList },
+  { to: "/tables", label: "Tables", icon: LayoutGrid },
+  { to: "/kitchen", label: "Kitchen", icon: ChefHat },
   { to: "/inventory", label: "Inventory", icon: Package },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
 ] as const;
