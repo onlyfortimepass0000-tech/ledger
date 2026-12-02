@@ -1,0 +1,205 @@
+.center,
+.free {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-6) 0;
+  text-align: center;
+}
+
+.freeHi {
+  font-family: var(--font-family-display);
+  font-size: 1.6rem;
+  color: var(--primary);
+}
+
+.freeLo {
+  font-family: var(--font-family-cursive);
+  color: var(--muted-foreground);
+}
+
+.bill {
+  display: flex;
+  flex-direction: column;
+}
+
+.cols,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px 64px 72px;
+  column-gap: var(--spacing-2);
+  align-items: baseline;
+}
+
+.cols {
+  padding: 6px 0;
+  border-top: 2px solid var(--foreground);
+  border-bottom: 1.5px solid var(--foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.colMid {
+  text-align: center;
+}
+
+.colEnd {
+  text-align: right;
+}
+
+.rows {
+  max-height: min(42dvh, 340px);
+  overflow-y: auto;
+}
+
+.row {
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.98rem;
+}
+
+.name {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qty {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.price,
+.lineTotal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.lineTotal {
+  font-weight: 700;
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) 0 var(--spacing-2);
+}
+
+.totalLabel {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-family-display);
+  font-size: 1.15rem;
+  color: var(--foreground);
+  line-height: 1.1;
+}
+
+.totalCount {
+  font-family: var(--font-family-cursive);
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+
+/* the circled bill total, as written on the paper page */
+.totalCircle {
+  padding: 8px 20px;
+  border: 2.5px solid var(--ink-red);
+  border-radius: 50%;
+  font-family: var(--font-family-display);
+  font-size: 1.5rem;
+  color: var(--ink-red);
+  font-variant-numeric: tabular-nums;
+  transform: rotate(-2deg);
+}
+
+.rounds {
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+  margin-bottom: var(--spacing-3);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-2);
+}
+
+.actions > button {
+  height: 3rem;
+}
+
+.settle {
+  grid-column: 1 / -1;
+  height: var(--tap) !important;
+  font-size: 1.05rem;
+}
+
+.confirm {
+  padding: var(--spacing-3);
+  background: color-mix(in srgb, var(--warning) 12%, var(--card));
+  border: 1.5px solid var(--warning);
+}
+
+.confirmBtns {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* shown right after a bill is settled */
+.paid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) 0 var(--spacing-2);
+  text-align: center;
+}
+
+.paidStamp {
+  padding: 6px 18px;
+  border: 3px double var(--success);
+  border-radius: var(--radius-sm);
+  color: var(--success);
+  font-family: var(--font-family-display);
+  font-size: 1.7rem;
+  transform: rotate(-5deg);
+}
+
+.paidLine {
+  font-size: 1.2rem;
+}
+
+.paidSub {
+  font-family: var(--font-family-cursive);
+  color: var(--muted-foreground);
+}
+
+.paidBtn {
+  width: 100%;
+  height: var(--tap) !important;
+  font-size: 1.05rem;
+}

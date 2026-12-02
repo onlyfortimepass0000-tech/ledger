@@ -1,0 +1,228 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  max-width: 960px;
+}
+
+.secHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--foreground);
+}
+
+.secTitle {
+  font-family: var(--font-family-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  color: var(--primary);
+}
+
+.secLatin {
+  margin-left: 6px;
+  font-family: var(--font-family-cursive);
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.secHint {
+  margin-left: auto;
+  font-family: var(--font-family-cursive);
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+
+.center {
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-8) 0;
+}
+
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  background: var(--card);
+  border: 1.5px solid var(--error);
+}
+
+.none {
+  padding: var(--spacing-4) 0;
+  font-family: var(--font-family-cursive);
+  color: var(--muted-foreground);
+}
+
+/* ---------- table tiles ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--spacing-3);
+}
+
+.table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 118px;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--animation-duration-fast);
+}
+
+.table:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(60, 30, 15, 0.22);
+}
+
+.tableBusy {
+  background: color-mix(in srgb, var(--gold-soft) 38%, var(--card));
+  border-color: var(--primary);
+  box-shadow: 3px 3px 0 var(--gold);
+}
+
+.tableNo {
+  font-family: var(--font-family-display);
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.tableTotal {
+  font-weight: 700;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableMeta {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.tableFree {
+  font-family: var(--font-family-cursive);
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+/* ---------- recent paid bills ---------- */
+.recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+  box-shadow: var(--shadow);
+}
+
+.recentRow {
+  display: grid;
+  grid-template-columns: 96px 64px minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: var(--spacing-3);
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  text-align: left;
+  font-size: 0.95rem;
+  color: var(--foreground);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recent li:last-child .recentRow {
+  border-bottom: none;
+}
+
+.recentRow:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gold-soft) 25%, transparent);
+}
+
+.recentRow:disabled {
+  cursor: progress;
+}
+
+.recentNo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.recentWhere {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.recentTime {
+  color: var(--muted-foreground);
+  font-size: 0.86rem;
+}
+
+.recentTotal {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.recentIcon {
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .recentRow {
+    grid-template-columns: minmax(0, 1fr) auto 28px;
+    grid-template-areas:
+      "no total icon"
+      "where time icon";
+    row-gap: 0;
+  }
+  .recentNo {
+    grid-area: no;
+  }
+  .recentWhere {
+    grid-area: where;
+    font-size: 0.85rem;
+  }
+  .recentTime {
+    grid-area: time;
+    text-align: right;
+  }
+  .recentTotal {
+    grid-area: total;
+    text-align: right;
+  }
+  .recentIcon {
+    grid-area: icon;
+  }
+}
